@@ -11,7 +11,7 @@ function viewLines() {
             <img src="/static/assets/TdA _ Icons/vector/vector-black/t-idea-black.svg" alt="">
             Linky kampusu
           </h1>
-          <p class="section-subtitle">Přehled linek, které propojují zastávky v celém kampusu Think different Academy.</p>
+          <p class="section-subtitle">Přehled linek, jejich směry, počet zastávek a přestupní uzly napříč celým kampusem.</p>
         </div>
       </div>
 
@@ -55,22 +55,51 @@ async function _loadLinesList() {
     return;
   }
 
-  grid.innerHTML = lines.map(line => `
-    <article class="card course-card" data-href="/lines/${esc(line.id)}" style="border-top:5px solid ${esc(line.color)};padding:1.5rem;display:flex;flex-direction:column;gap:.85rem;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;">
-        <span style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 .85rem;border-radius:12px;background:${esc(line.color)};color:#fff;font-size:1.25rem;font-weight:800;">
-          ${esc(line.number)}
-        </span>
-        <span class="badge" style="text-transform:capitalize;">${esc(line.type)}</span>
-      </div>
-      <div>
-        <h3 style="font-size:1.3rem;margin-bottom:.25rem;">Linka ${esc(line.number)} – ${esc(line.name)}</h3>
-        <p style="color:var(--text-muted);font-size:.95rem;">Zobrazit oba směry jízdy a pořadí zastávek.</p>
-      </div>
-      <div class="cc-foot" style="margin-top:auto;padding-top:.5rem;">
-        <span style="color:var(--text-muted);font-size:.9rem;">Detail linky</span>
-        <a class="cc-go" href="/lines/${esc(line.id)}" data-link aria-label="Detail linky ${esc(line.number)}">&rarr;</a>
-      </div>
-    </article>
-  `).join('');
+  // Načíst detail každé linky pro zobrazení koncových zastávek, počtu zastávek a přestupů
+  const details = await Promise.all(
+    lines.map(async line => {
+      try {
+        const res = await api('/api/v1/lines/' + encodeURIComponent(line.id));
+        return res.ok ? await res.json() : line;
+      } catch {
+        return line;
+      }
+    })
+  );
+
+  if (!$('#lines-grid')) return;
+
+  grid.innerHTML = details.map(line => {
+    const routes = Array.isArray(line.routes) ? line.routes : [];
+    const primary = routes[0];
+    const stops = primary && Array.isArray(primary.stops) ? primary.stops : [];
+    const routeLabel = stops.length >= 2
+      ? `${stops[0].name} ↔ ${stops[stops.length - 1].name}`
+      : 'Zobrazit oba směry jízdy a pořadí zastávek.';
+    const transferCount = stops.filter(s => s.is_transfer).length;
+
+    return `
+      <article class="card course-card" data-href="/lines/${esc(line.id)}" style="border-top:5px solid ${esc(line.color)};padding:1.5rem;display:flex;flex-direction:column;gap:.85rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 .85rem;border-radius:12px;background:${esc(line.color)};color:#fff;font-size:1.25rem;font-weight:800;">
+            ${esc(line.number)}
+          </span>
+          <span class="badge" style="text-transform:capitalize;">${esc(line.type)}</span>
+        </div>
+        <div>
+          <h3 style="font-size:1.3rem;margin-bottom:.25rem;">Linka ${esc(line.number)} – ${esc(line.name)}</h3>
+          <p style="color:var(--text-muted);font-size:.95rem;">${esc(routeLabel)}</p>
+        </div>
+        ${stops.length > 0 ? `
+          <div class="cc-facts">
+            <span class="badge">${stops.length} zastávek</span>
+            ${transferCount > 0 ? `<span class="tag-active">${transferCount} přestupní</span>` : ''}
+          </div>
+        ` : ''}
+        <div class="cc-foot" style="margin-top:auto;padding-top:.5rem;">
+          <span style="color:var(--text-muted);font-size:.9rem;">Detail linky</span>
+          <a class="cc-go" href="/lines/${esc(line.id)}" data-link aria-label="Detail linky ${esc(line.number)}">&rarr;</a>
+        </div>
+      </article>`;
+  }).join('');
 }

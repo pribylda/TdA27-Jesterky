@@ -125,10 +125,15 @@ async function _loadHealthStatus() {
 
 async function _loadHomeStops() {
   let stops;
+  let stopLinesMap;
   try {
-    const res = await api('/api/v1/stops');
+    const [res, linesMap] = await Promise.all([
+      api('/api/v1/stops'),
+      loadStopLinesMap(),
+    ]);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     stops = await res.json();
+    stopLinesMap = linesMap;
   } catch {
     const g = $('#home-stops');
     if (g) g.innerHTML = '<div class="empty" role="alert">Zastávky se momentálně nepodařilo načíst.</div>';
@@ -157,7 +162,7 @@ async function _loadHomeStops() {
     return;
   }
   const featured = [...transfers, ...stops.filter(s => !s.is_transfer)].slice(0, 6);
-  grid.innerHTML = featured.map(stopCardHtml).join('');
+  grid.innerHTML = featured.map(s => stopCardHtml(s, stopLinesMap.get(s.id) || [])).join('');
 }
 
 function _renderSpotlight(picks) {

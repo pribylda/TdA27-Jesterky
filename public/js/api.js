@@ -35,7 +35,18 @@ const STOP_FILTERS = [
 ];
 
 /** Sdílená karta zastávky pro domovskou stránku i katalog /stops */
-function stopCardHtml(stop) {
+function stopCardHtml(stop, lines = []) {
+  const lineBadges = Array.isArray(lines) && lines.length > 0
+    ? `<div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.15rem;">
+         ${lines.map(l => `
+           <a href="/lines/${esc(l.id)}" data-link title="Linka ${esc(l.number)} – ${esc(l.name)}"
+              style="display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 .5rem;border-radius:6px;background:${esc(l.color)};color:#fff;font-size:.82rem;font-weight:800;text-decoration:none;">
+             ${esc(l.number)}
+           </a>
+         `).join('')}
+       </div>`
+    : '';
+
   return `
     <article class="card course-card" data-href="/stops/${esc(stop.id)}">
       <div class="cc-media">
@@ -54,6 +65,7 @@ function stopCardHtml(stop) {
           ${stop.has_ticket_machine ? '<span class="cc-lang">Automat</span>' : ''}
         </div>
         <h3>${esc(stop.name)}</h3>
+        ${lineBadges}
         <div class="cc-facts">
           ${stop.wheelchair_accessible ? '<span class="tag-active">Bezbariérová</span>' : ''}
           ${stop.has_shelter ? '<span class="badge">Přístřešek</span>' : ''}
@@ -65,6 +77,44 @@ function stopCardHtml(stop) {
         </div>
       </div>
     </article>`;
+}
+
+/** Načte z REST API mapu stopId -> pole linek, které zastávku obsluhují. */
+async function loadStopLinesMap() {
+  const map = new Map();
+  try {
+    const res = await api('/api/v1/lines');
+    if (!res.ok) return map;
+    const lines = await res.json();
+    const details = await Promise.all(
+      lines.map(async line => {
+        try {
+          const r = await api('/api/v1/lines/' + encodeURIComponent(line.id));
+          return r.ok ? await r.json() : null;
+        } catch {
+          return null;
+        }
+      })
+    );
+    for (const line of details) {
+      if (!line || !Array.isArray(line.routes)) continue;
+      const seen = new Set();
+      for (const route of line.routes) {
+        for (const s of route.stops || []) {
+          if (seen.has(s.id)) continue;
+          seen.add(s.id);
+          if (!map.has(s.id)) map.set(s.id, []);
+          map.get(s.id).push({
+            id: line.id,
+            number: line.number,
+            name: line.name,
+            color: line.color,
+          });
+        }
+      }
+    }
+  } catch { /* vrátí prázdnou mapu */ }
+  return map;
 }
 
 /** Číslo, které se při zobrazení plynule dopočítá z nuly. */

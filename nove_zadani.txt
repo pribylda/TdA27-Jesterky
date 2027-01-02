@@ -462,3 +462,152 @@ načíst linky, které obsluhují konkrétní zastávku
 Data musí vycházet z databáze, nikoliv z hodnot napevno zapsaných v API.
 
 Dodaný automatický test ověřuje API kontrakt linek, CRUD a generování ID. Neporovnává celou síť s mapou.
+
+18
+„Je krásné mít linky a API. Akorát bychom je možná mohly dostat i jinam než na backend. Hilbert přeci jen není nejostřejší tužka v penálu, naopak je spíše špatně ořezaná voskovka. Proto aby se v tom vyznal i on, potřebuje to mít co nejpřehlednější.“
+
+Vytvořte stránku, která bude cestujícím přehledně zobrazovat údaje o všech linkách.
+
+Zobrazte u každé linky alespoň:
+
+
+
+
+
+číslo nebo označení
+
+
+
+název
+
+
+
+typ
+
+
+
+barevné značení
+
+Je ale nutné říci, že zde může být zobrazeno mnohem více informací, než které jsou to samotné jádro této části webu. Stejně jako u všech komponent se zamyslete, co je pro uživatele opravdu důležité. Data musí být načítána z REST API a nesmí být napevno zapsaná ve frontendové aplikaci.
+
+19
+„Seznam sám o sobě dokáže velmi pomoci. Nicméně když se Hilbert podívá na seznam linek, asi mu to moc nepomůže dostat se za svým milým do jeho hotelu.“
+
+Vytvořte stránku s detailem konkrétní linky.
+
+Hilbert musí vidět:
+
+
+
+
+
+základní informace o lince, které jste implementovali do databáze v tasku Linky
+
+
+
+jednotlivé dostupné směry
+
+
+
+zastávky příslušného směru
+
+
+
+pořadí, ve kterém linka zastávkami projíždí
+
+Ptáte se, jaké informace? Na to se budete muset zeptat vašeho backend člena týmu, který je implementoval do databáze.
+
+Pokud má linka více směrů, musí být možné mezi nimi vhodným způsobem přepínat.
+
+Kliknutí na zastávku musí uživatele přesměrovat na její detail vytvořený v předchozí fázi.
+
+20
+„Zastávka sama o sobě řekne, kde stojíte. Teprve linky vedle jejího názvu ale prozradí, kam se odtud můžete vydat.“
+
+Rozšiřte seznam zastávek na stránce /stops o přehled linek, které jednotlivé zastávky obsluhují.
+
+U každé zastávky zobrazte vedle jejího názvu nebo přímo v jejím záznamu seznam linek podobně jako v přehledu zastávek dopravního systému. U každé linky zobrazte alespoň:
+
+
+
+
+
+její číslo nebo označení
+
+
+
+její vizuální barvu
+
+Každá zobrazená linka musí být klikací a vést na detail příslušné linky.
+
+V této fázi nezobrazujte odjezdy, jízdní řády ani časy. Cílem je, aby uživatel jednoduše zjistil, které linky na zastávce zastavují a mohl si otevřít detail vybrané linky.
+
+Pro referenci můžete použít veřejně dostupnou stránku PID: https://pid.cz/en/stops/prague-stops/
+
+Informace o linkách načítejte z REST API. Nesmí být napevno zapsané ve frontendové aplikaci.
+
+21
+„Dopravní síť je připravená. Teď musí dávat smysl i Hilbimu, který se doopravdy chce dostat z jednoho místa na druhé.“
+
+V předchozím úkolu jste do aplikace načetli podobu dopravní sítě. Nyní ověřte, že se v ní dokáže orientovat i cestující.
+
+Propojte seznam linek, detail linky a detail zastávky nad daty ze skutečného REST API.
+
+Uživatel musí mít možnost:
+
+
+
+
+
+zobrazit data ze skutečné dopravní sítě v seznamu a detailu linek
+
+
+
+na detailu linky přepínat její dostupné směry
+
+
+
+u každého směru zobrazit zastávky ve správném pořadí
+
+
+
+z detailu linky přejít na detail zastávky a z detailu zastávky zpět na detail obsluhující linky
+
+Veškerá data načítejte z REST API. Nesmí být napevno zapsána ve frontendové aplikaci.
+
+22
+„Síť je hotová. Linky mají své barvy, směry i zastávky. Než ji ale pustíme mezi stovky studentů a návštěvníků, musí se po ní dát bez zaváhání projít.“
+
+Proveďte kontrolní jízdu dopravní sítí z pohledu cestujícího.
+
+Uživatel musí být schopen:
+
+
+
+
+
+ze seznamu linek otevřít detail vybrané linky
+
+
+
+zvolit její dostupný směr
+
+
+
+zobrazit zastávky na trase ve správném pořadí
+
+
+
+otevřít detail libovolné zastávky na trase
+
+
+
+na detailu zastávky zjistit, které linky ji obsluhují
+
+
+
+z detailu zastávky se vrátit na detail jedné z těchto linek
+
+Celá cesta musí pracovat s daty načtenými z REST API. Odkazy musí vést na správné záznamy a zobrazené informace musí odpovídat datům dopravní sítě.
+
+Výsledkem je propojená síť, ve které se uživatel dokáže pohybovat mezi linkami a zastávkami přirozeně a bez slepých míst.

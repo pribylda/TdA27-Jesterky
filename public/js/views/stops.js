@@ -69,10 +69,15 @@ async function _loadStopsList(initialFilter) {
   if (!grid || !input || !filtersEl) return;
 
   let stops;
+  let stopLinesMap;
   try {
-    const res = await api('/api/v1/stops');
+    const [res, linesMap] = await Promise.all([
+      api('/api/v1/stops'),
+      loadStopLinesMap(),
+    ]);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     stops = await res.json();
+    stopLinesMap = linesMap;
   } catch {
     if (!$('#stops-grid')) return;
     grid.innerHTML = `<div class="empty" role="alert">Seznam zastávek se nepodařilo načíst. Zkuste to prosím znovu.</div>`;
@@ -132,7 +137,7 @@ async function _loadStopsList(initialFilter) {
       return;
     }
 
-    grid.innerHTML = filtered.map(stopCardHtml).join('');
+    grid.innerHTML = filtered.map(stop => stopCardHtml(stop, stopLinesMap.get(stop.id) || [])).join('');
   };
 
   const resetAll = () => {
