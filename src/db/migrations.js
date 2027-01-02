@@ -40,6 +40,51 @@ const migrations = [
       `);
     },
   },
+  {
+    id: '003_create_lines',
+    up(db) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS lines (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          number TEXT NOT NULL CHECK(length(number) BETWEEN 1 AND 20),
+          name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),
+          type TEXT NOT NULL CHECK(length(type) BETWEEN 1 AND 50),
+          color TEXT NOT NULL
+        );
+      `);
+    },
+  },
+  {
+    id: '004_create_routes',
+    up(db) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS routes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          line_id INTEGER NOT NULL,
+          direction TEXT NOT NULL CHECK(direction IN ('outbound', 'inbound')),
+          UNIQUE(line_id, direction),
+          FOREIGN KEY (line_id) REFERENCES lines(id) ON DELETE CASCADE
+        );
+      `);
+    },
+  },
+  {
+    id: '005_create_route_stops',
+    up(db) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS route_stops (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          route_id INTEGER NOT NULL,
+          stop_id INTEGER NOT NULL,
+          stop_order INTEGER NOT NULL CHECK(stop_order >= 1),
+          UNIQUE(route_id, stop_id),
+          UNIQUE(route_id, stop_order),
+          FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE CASCADE,
+          FOREIGN KEY (stop_id) REFERENCES stops(id) ON DELETE CASCADE
+        );
+      `);
+    },
+  },
 ];
 
 function runMigrations(db) {

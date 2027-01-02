@@ -59,6 +59,8 @@ function render() {
   if (p === '/') viewHome();
   else if (p === '/stops') viewStops();
   else if (p.startsWith('/stops/')) viewStopDetail(p.split('/')[2]);
+  else if (p === '/lines') viewLines();
+  else if (p.startsWith('/lines/')) viewLineDetail(p.split('/')[2]);
   else           view404();
 }
 

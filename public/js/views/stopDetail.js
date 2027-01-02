@@ -21,8 +21,12 @@ async function _loadStopDetail(id) {
   if (!box) return;
 
   let stop;
+  let stopLines = [];
   try {
-    const res = await api('/api/v1/stops/' + encodeURIComponent(id));
+    const [res, linesRes] = await Promise.all([
+      api('/api/v1/stops/' + encodeURIComponent(id)),
+      api('/api/v1/stops/' + encodeURIComponent(id) + '/lines'),
+    ]);
     if (res.status === 404 || res.status === 400) {
       if (!$('#stop-detail')) return;
       box.innerHTML = `
@@ -35,6 +39,7 @@ async function _loadStopDetail(id) {
     }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     stop = await res.json();
+    if (linesRes.ok) stopLines = await linesRes.json();
   } catch {
     if (!$('#stop-detail')) return;
     box.innerHTML = `<div class="empty" role="alert">Detail zastávky se nepodařilo načíst. Zkuste to prosím znovu.</div>`;
@@ -70,9 +75,24 @@ async function _loadStopDetail(id) {
           ${stop.wheelchair_accessible ? '<span class="tag-active">Bezbariérový přístup</span>' : ''}
         </div>
 
-        <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;">
           Poloha v mapě kampusu: <strong>X = ${esc(stop.x)}</strong>, <strong>Y = ${esc(stop.y)}</strong>
         </p>
+
+        ${stopLines.length > 0 ? `
+          <div style="margin-bottom:1.5rem;">
+            <h2 style="font-size:1.15rem;margin-bottom:.6rem;">Linky na této zastávce</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:.55rem;">
+              ${stopLines.map(l => `
+                <a href="/lines/${esc(l.id)}" data-link
+                   style="display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:999px;background:${esc(l.color)};color:#fff;font-weight:700;text-decoration:none;">
+                  <span>${esc(l.number)}</span>
+                  <span style="font-weight:500;opacity:.92;">${esc(l.name)}</span>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <h2 style="font-size:1.25rem;margin-bottom:.75rem;">Vybavení zastávky</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;">

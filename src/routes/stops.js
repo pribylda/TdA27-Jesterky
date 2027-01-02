@@ -114,6 +114,26 @@ router.get('/', (req, res) => {
   res.status(200).json(rows.map(serializeStop));
 });
 
+// GET /api/v1/stops/:id/lines – linky obsluhující konkrétní zastávku (200 OK / 400 / 404)
+router.get('/:id/lines', (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Neplatné ID zastávky.' });
+  const stop = db.prepare('SELECT id FROM stops WHERE id = ?').get(id);
+  if (!stop) return res.status(404).json({ error: 'Zastávka nenalezena.' });
+
+  const rows = db
+    .prepare(`
+      SELECT DISTINCT l.id, l.number, l.name, l.type, l.color
+      FROM route_stops rs
+      JOIN routes r ON r.id = rs.route_id
+      JOIN lines l ON l.id = r.line_id
+      WHERE rs.stop_id = ?
+      ORDER BY l.id ASC
+    `)
+    .all(id);
+  res.status(200).json(rows);
+});
+
 // GET /api/v1/stops/:id – detail jedné zastávky (200 OK / 400 / 404)
 router.get('/:id', (req, res) => {
   const id = parseId(req.params.id);

@@ -1,10 +1,34 @@
-// Výchozí data databáze (tým + všech 15 zastávek ze souboru public/assets/stops.csv).
+// Výchozí data databáze (tým, 15 zastávek ze stops.csv a 3 linky z Lines.png).
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ASSETS_DIR = path.join(__dirname, '..', '..', 'public', 'assets');
 const STOPS_CSV_PATH = path.join(__dirname, 'data', 'stops.csv');
 const STOPS_IMAGES_DIR = path.join(ASSETS_DIR, 'stopsImages');
+
+const DEFAULT_LINES = [
+  {
+    number: 'A',
+    name: 'Green Line',
+    type: 'metro',
+    color: '#16A34A',
+    outbound: [1, 2, 3, 4, 5],
+  },
+  {
+    number: 'B',
+    name: 'Yellow Line',
+    type: 'metro',
+    color: '#EAB308',
+    outbound: [6, 2, 7, 8, 9, 10, 11],
+  },
+  {
+    number: 'C',
+    name: 'Red Line',
+    type: 'metro',
+    color: '#DC2626',
+    outbound: [12, 13, 8, 14, 4, 15],
+  },
+];
 
 function parseBool(value) {
   return String(value ?? '').trim().toLowerCase() === 'true' ? 1 : 0;
@@ -77,7 +101,7 @@ function seed(db) {
     insertMember.run(teamId, name);
   }
 
-  // 2) Zastávky z stops.csv (vloží se automaticky, pokud je tabulka prázdná)
+  // 2) Zastávky ze stops.csv
   const stopCount = db.prepare('SELECT COUNT(*) AS cnt FROM stops').get().cnt;
   if (stopCount === 0) {
     const stops = loadStopsFromCsv();
@@ -102,6 +126,29 @@ function seed(db) {
         s.has_ticket_machine,
         s.has_display
       );
+    }
+  }
+
+  // 3) Linky, směry (outbound/inbound) a pořadí zastávek na trase
+  const lineCount = db.prepare('SELECT COUNT(*) AS cnt FROM lines').get().cnt;
+  if (lineCount === 0) {
+    const insertLine = db.prepare('INSERT INTO lines (number, name, type, color) VALUES (?, ?, ?, ?)');
+    const insertRoute = db.prepare('INSERT INTO routes (line_id, direction) VALUES (?, ?)');
+    const insertRouteStop = db.prepare('INSERT INTO route_stops (route_id, stop_id, stop_order) VALUES (?, ?, ?)');
+
+    for (const line of DEFAULT_LINES) {
+      const lineInfo = insertLine.run(line.number, line.name, line.type, line.color);
+      const lineId = lineInfo.lastInsertRowid;
+
+      const outboundRouteId = insertRoute.run(lineId, 'outbound').lastInsertRowid;
+      line.outbound.forEach((stopId, idx) => {
+        insertRouteStop.run(outboundRouteId, stopId, idx + 1);
+      });
+
+      const inboundRouteId = insertRoute.run(lineId, 'inbound').lastInsertRowid;
+      [...line.outbound].reverse().forEach((stopId, idx) => {
+        insertRouteStop.run(inboundRouteId, stopId, idx + 1);
+      });
     }
   }
 }

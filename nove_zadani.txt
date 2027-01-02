@@ -336,4 +336,129 @@ Autorizaci ověřte před zpracováním změny. Neautorizovaný požadavek nesm�
 
 Přesné informace o zabezpečení jednotlivých endpointů naleznete také v přiložené Swagger specifikaci.
 
+
+
+
+
+„Zastávky už máme. Nicméně na scénu nám přichází Think different Academy zaměstnanec Hilbert, který se ze Syntax Square do Pixel Parku sám od sebe nepřemístí. Potřebuje mezi nimi mít propojené linky.“
+
+Doteď jste pracovali hlavně s jednotlivými zastávkami. Teď je čas je propojit do linek a dát dopravnímu systému skutečnou strukturu.
+
+V této fázi rozšíříte aplikaci o linky, jejich jednotlivé jízdy a pořadí zastávek na trase. Na backendu budete pracovat s dalšími vztahy v databázi a rozšíříte REST API. Na frontendu pak uživatelům umožníte zobrazit jednotlivé linky, jejich směry a zastávky, kterými projíždějí.
+
+Cílem není jen přidat další tabulku. Poprvé budete pracovat s několika navzájem propojenými částmi dopravního systému.
+
+Rozhodovací log
+
+Existuje mnoho různých způsobů jak vizualizovat mapu zasávek. Jak jste se rozhodovali pro ten váš? Co jste naopak zamítli?
+
 15
+„Vyznat se v pražském metru je vcelku hračka, zkuste si to ale například v Londýně. Až se naši cestující mezi nimi pokusí vyznat, měli bychom jim to co nejvíce usnadnit.“
+
+Přidejte do databáze strukturu pro ukládání linek podle následující specifikace:
+
+
+
+
+
+id – jednoznačný identifikátor linky
+
+
+
+number – označení nebo číslo linky
+
+
+
+name – název linky
+
+
+
+type – typ linky, například autobusová, náhradní nebo jiný typ
+
+
+
+color – barva používaná pro vizuální označení linky
+
+Konkrétní databázová reprezentace je na vás. Použijte mechanismus zavedený v předchozích úkolech tak, aby bylo možné tuto strukturu znovu vytvořit při nasazení aplikace do nového prostředí.
+
+16
+„Linka Sigma zní lákavě. Pořád nevíme, co je jejím osudem. Odkud jede, kam míří a co je nejdůležitější, co potká cestou.“
+
+Přidejte do databáze strukturu pro ukládání jednotlivých jízd linek podle následující specifikace:
+
+
+
+
+
+id – jednoznačný identifikátor jízdy
+
+
+
+line_id – identifikátor linky, ke které jízda patří
+
+
+
+direction – směr jízdy; může nabývat právě jedné z hodnot:
+
+
+
+outbound – směr z výchozí zastávky linky
+
+
+
+inbound – směr zpět k výchozí zastávce linky
+
+Každá jízda musí být přiřazena právě k jedné existující lince. Jedna linka může mít více jízd — například jednu pro směr outbound a druhou pro směr inbound.
+
+Hodnotu direction implementujte jako výčtový typ (enum), případně jiný odpovídající mechanismus, který neumožní uložit jinou než specifikovanou hodnotu.
+
+Konkrétní databázová reprezentace je na vás. Vztah mezi jízdou a linkou však musí být zachován pomocí databázové vazby.
+
+Mimochodem, víte, že specifikovaná pole jsou minimum toho, co po vás chceme?
+
+Pokud se v budoucnu rozhodnete rozšířit tabulky nebo API o další informace, nic vám v tom nebrání.
+
+17
+„Máme zastávky, máme linky a víme, jakým směrem se mohou vydat. Teď už zbývá jediné: skutečně je propojit tak, aby po kampusu šlo cestovat.“
+
+K úkolu je přiložen soubor s podobou dopravní sítě Think different Academy. Obsahuje linky, jejich dostupné směry a zastávky, kterými jednotlivé směry projíždějí.
+
+Vaším úkolem je tato data načíst do databáze a zpřístupnit je prostřednictvím REST API.
+
+Připravte databázovou vazbu mezi trasou, zastávkou a jejím pořadím na trase. Každý záznam musí obsahovat alespoň:
+
+
+
+
+
+identifikátor trasy
+
+
+
+identifikátor zastávky
+
+
+
+pořadí zastávky na trase
+
+Dodaná data načtěte do databáze automaticky při přípravě nové instance aplikace. Výsledná data musí odpovídat přiloženému souboru: každá linka musí mít správné směry a každý směr správné zastávky ve správném pořadí.
+
+Rozšiřte REST API podle přiložené Swagger specifikace tak, aby bylo možné:
+
+
+
+
+
+načíst seznam linek
+
+
+
+načíst detail linky včetně jejích směrů a zastávek na jednotlivých trasách
+
+
+
+načíst linky, které obsluhují konkrétní zastávku
+
+Data musí vycházet z databáze, nikoliv z hodnot napevno zapsaných v API.
+
+Dodaný automatický test ověřuje API kontrakt linek, CRUD a generování ID. Neporovnává celou síť s mapou.
